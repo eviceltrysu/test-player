@@ -5,6 +5,8 @@ import { loaderFactory, type ILoader } from "./loader";
 export class Player {
   private _state: EPlayerState = EPlayerState.IDLE;
   private _loader?: ILoader;
+  private _isSeeking = false;
+  private _previousState?: EPlayerState;
 
   private readonly _buffer: Buffer;
 
@@ -34,9 +36,24 @@ export class Player {
       () => !this._playerNode.ended && this.setState(EPlayerState.PAUSED),
     );
 
-    this._playerNode.addEventListener("seeking", () =>
-      this.setState(EPlayerState.SEEKING),
-    );
+    this._playerNode.addEventListener("seeking", () => {
+      if (this._isSeeking || this._state === EPlayerState.LOADING) return;
+
+      this._isSeeking = true;
+      this._previousState = this._state;
+      this.setState(EPlayerState.SEEKING);
+    });
+
+    this._playerNode.addEventListener("seeked", () => {
+      if (!this._isSeeking) return;
+
+      this._isSeeking = false;
+
+      if (!this._previousState || this._previousState === EPlayerState.SEEKING)
+        return;
+
+      this.setState(this._previousState);
+    });
 
     this._playerNode.addEventListener("waiting", () =>
       this._buffer.handleWaiting(),
@@ -76,6 +93,8 @@ export class Player {
     this._loader = undefined;
 
     this._buffer.reset();
+    this._isSeeking = false;
+    this._previousState = undefined;
     this.setState(EPlayerState.IDLE);
 
     this._playerNode.pause();
