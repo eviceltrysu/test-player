@@ -8,6 +8,7 @@ export class DashLoader implements ILoader {
     if (!window.dashjs) throw new Error("Ошибка загрузки видео");
 
     this._dash = window.dashjs.MediaPlayer().create();
+    this._dash.on("error", () => console.log("Ошибка загрузки видео"));
     this._dash.initialize(playerNode, url, false);
   }
 

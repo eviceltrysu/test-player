@@ -49,6 +49,10 @@ export class Player {
     this._playerNode.addEventListener("ended", () =>
       this.setState(EPlayerState.ENDED),
     );
+
+    this._playerNode.addEventListener("error", () => {
+      console.log("Ошибка загрузки видео");
+    });
   }
 
   private setState(state: EPlayerState) {

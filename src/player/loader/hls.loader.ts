@@ -8,6 +8,10 @@ export class HlsLoader implements ILoader {
     if (!window.Hls) throw new Error("Ошибка загрузки видео");
 
     this._hls = new window.Hls();
+    this._hls.on(window.Hls.Events.ERROR, (_event, data) => {
+      if (!data.fatal) return;
+      console.log("Ошибка загрузки видео");
+    });
     this._hls.loadSource(url);
     this._hls.attachMedia(playerNode);
   }
